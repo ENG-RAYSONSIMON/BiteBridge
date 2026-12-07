@@ -6,6 +6,8 @@
 ![BiteBridge order flow](docs/demo.gif)
 -->
 
+**Docker from day one:** one command starts PostgreSQL, applies the migrations, runs the API and opens Prisma Studio, and a separate Compose file runs the production build.
+
 ## How an order moves
 
 ```text
@@ -34,11 +36,20 @@ Each step can only be done by the right role, and only on the right order.
 | API | Node.js, Express 5, TypeScript |
 | Database | PostgreSQL 16, Prisma 7 ORM and migrations |
 | Auth | JWT, bcrypt, role-based access control |
-| DevOps | Docker Compose for development (API, database, migrations, Prisma Studio) and production |
+| Docker | Multi-stage Dockerfile (development, build and slim production images on Node 22 Alpine) and Docker Compose files for development and production |
 
-## Run it locally
+## Run it with Docker
 
-You need Docker Desktop. Everything runs in containers.
+You need Docker Desktop. Everything runs in containers, so you don't install Node or PostgreSQL.
+
+| Container | What it runs |
+| --- | --- |
+| `db` | PostgreSQL 16 |
+| `migrate` | Applies the Prisma migrations before the API starts |
+| `app` | The Express API with hot reload |
+| `studio` | Prisma Studio, to browse the data |
+
+For production, `docker-compose.prod.yml` runs the production image and keeps PostgreSQL private, with only the API port published.
 
 ```bash
 git clone https://github.com/ENG-RAYSONSIMON/BiteBridge.git
